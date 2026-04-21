@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - Smart Online Food Ordering System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <a href="dashboard.html" class="logo">🍔 Smart Food</a>
+            <div class="nav-links">
+                <a href="dashboard.html">Home</a>
+                <a href="menu.html">Menu</a>
+                <a href="admin.html">Admin</a>
+                <a href="cart.html">
+                    <span class="cart-icon">🛒<span class="cart-badge">0</span></span>
+                </a>
+                <a href="#" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 id="restaurantTitle" style="margin-bottom: 10px; color: var(--dark-color);">Restaurant Menu</h1>
+        <p id="restaurantSubtitle" style="margin-bottom: 30px; color: #7f8c8d;">Select your favorite dishes</p>
+
+        <div class="search-bar-wrapper">
+            <div class="search-bar">
+                <input type="text" placeholder="Search food by name (e.g. biryani, dosa, samosa)..." id="menuSearchInput">
+                <button type="button" class="btn-search" id="menuSearchBtn">Search</button>
+            </div>
+        </div>
+
+        <div class="food-grid" id="foodGrid"></div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function logout() {
+            sessionStorage.removeItem('isLoggedIn');
+            sessionStorage.removeItem('userEmail');
+            window.location.href = 'index.html';
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMenuPage();
+            document.getElementById('menuSearchBtn').addEventListener('click', renderMenuPage);
+            document.getElementById('menuSearchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') renderMenuPage();
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart - Smart Online Food Ordering System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <a href="dashboard.html" class="logo">🍔 Smart Food</a>
+            <div class="nav-links">
+                <a href="dashboard.html">Home</a>
+                <a href="menu.html">Menu</a>
+                <a href="admin.html">Admin</a>
+                <a href="cart.html">
+                    <span class="cart-icon">🛒<span class="cart-badge">0</span></span>
+                </a>
+                <a href="#" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="cart-container">
+        <h1 style="margin-bottom: 30px; color: var(--dark-color);">Your Cart</h1>
+        
+        <div id="cartItems">
+            <!-- Cart items will be dynamically loaded here -->
+        </div>
+
+        <div class="cart-summary" id="cartSummary">
+            <div class="summary-row">
+                <span>Subtotal</span>
+                <span id="subtotal">$0.00</span>
+            </div>
+            <div class="summary-row">
+                <span>Delivery Fee</span>
+                <span>$2.99</span>
+            </div>
+            <div class="summary-row">
+                <span>Tax</span>
+                <span id="tax">$0.00</span>
+            </div>
+            <div class="summary-row summary-total">
+                <span>Total Amount</span>
+                <span id="total">$0.00</span>
+            </div>
+            <button class="btn-checkout" onclick="window.location.href='checkout.html'">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function loadCart() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const cartItemsDiv = document.getElementById('cartItems');
+            
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = `
+                    <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 15px; box-shadow: var(--shadow);">
+                        <div style="font-size: 4rem; margin-bottom: 20px;">🛒</div>
+                        <h2 style="color: var(--dark-color); margin-bottom: 10px;">Your cart is empty</h2>
+                        <p style="color: #7f8c8d; margin-bottom: 30px;">Add some delicious items to get started!</p>
+                        <a href="dashboard.html" style="display: inline-block; padding: 12px 30px; background: var(--primary-color); color: white; text-decoration: none; border-radius: 10px; font-weight: 600;">Browse Restaurants</a>
+                    </div>
+                `;
+                document.getElementById('cartSummary').style.display = 'none';
+                return;
+            }
+            
+            cartItemsDiv.innerHTML = '';
+            
+            cart.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+                // Check if image is a URL or emoji
+                const imageDisplay = item.image && item.image.startsWith('http') 
+                    ? `<img src="${item.image}" alt="${item.name}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 10px;">`
+                    : `<div style="font-size: 3rem;">${item.image || '🍽️'}</div>`;
+                itemDiv.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        ${imageDisplay}
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+                        </div>
+                    </div>
+                    <div class="cart-item-controls">
+                        <div class="quantity-control">
+                            <button class="quantity-btn" onclick="updateQuantity(${index}, -1)">-</button>
+                            <span class="quantity">${item.quantity}</span>
+                            <button class="quantity-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                        </div>
+                        <button class="remove-btn" onclick="removeFromCart(${index})">Remove</button>
+                    </div>
+                `;
+                cartItemsDiv.appendChild(itemDiv);
+            });
+            
+            updateCartSummary();
+        }
+        
+        function updateCartSummary() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * 0.08; // 8% tax
+            const deliveryFee = 2.99;
+            const total = subtotal + tax + deliveryFee;
+            
+            document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+        }
+        
+        function logout() {
+            sessionStorage.removeItem('isLoggedIn');
+            sessionStorage.removeItem('userEmail');
+            window.location.href = 'index.html';
+        }
+        
+        // Load cart on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCart();
+            updateCartBadge();
+        });
+    </script>
+</body>
+</html>

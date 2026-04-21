@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Smart Online Food Ordering System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <a href="dashboard.html" class="logo">🍔 Smart Food</a>
+            <div class="nav-links">
+                <a href="dashboard.html">Home</a>
+                <a href="menu.html">Menu</a>
+                <a href="admin.html">Admin</a>
+                <a href="cart.html">
+                    <span class="cart-icon">🛒<span class="cart-badge">0</span></span>
+                </a>
+                <a href="#" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero">
+            <h1>Welcome to Smart Food!</h1>
+            <p>Order your favorite meals from top restaurants</p>
+        </div>
+
+        <!-- User Details (Editable) -->
+        <div class="user-details-card" id="userDetailsCard">
+            <h3 style="margin-bottom: 15px; color: var(--dark-color);">👤 Your Details (Editable)</h3>
+            <div class="user-form-grid">
+                <div class="form-group">
+                    <label for="dashName">Name</label>
+                    <input id="dashName" type="text" placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label for="dashPhone">Phone</label>
+                    <input id="dashPhone" type="tel" placeholder="Enter your phone number">
+                </div>
+                <div class="form-group">
+                    <label for="dashAddress">Address</label>
+                    <input id="dashAddress" type="text" placeholder="House/Street, Area">
+                </div>
+                <div class="form-group">
+                    <label for="dashCity">City</label>
+                    <input id="dashCity" type="text" placeholder="City">
+                </div>
+                <div class="form-group">
+                    <label for="dashZip">PIN Code</label>
+                    <input id="dashZip" type="text" placeholder="PIN code">
+                </div>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center; margin-top: 10px;">
+                <button type="button" class="btn-primary" id="saveUserBtn" style="max-width: 220px;">Save Details</button>
+                <span id="userSavedMsg" style="color:#27ae60; font-weight:600; display:none;">Saved!</span>
+            </div>
+        </div>
+
+        <div class="search-bar-wrapper">
+            <div class="search-bar">
+                <input type="text" placeholder="Search restaurants, cuisines, or dishes..." id="searchInput">
+                <button type="button" class="btn-search" id="searchBtn">Search</button>
+            </div>
+        </div>
+
+        <h2 style="margin-bottom: 20px; color: var(--dark-color);">Popular Restaurants</h2>
+        <div class="restaurant-grid" id="restaurantGrid"></div>
+
+        <div id="foodResultsSection" style="display:none;">
+            <h2 style="margin: 30px 0 20px; color: var(--dark-color);">Food Results</h2>
+            <div class="food-grid" id="foodResultsGrid"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function logout() {
+            sessionStorage.removeItem('isLoggedIn');
+            sessionStorage.removeItem('userEmail');
+            window.location.href = 'index.html';
+        }
+
+        function loadUserDetailsForm() {
+            const user = getUserProfile();
+            document.getElementById('dashName').value = user.name || sessionStorage.getItem('userName') || '';
+            document.getElementById('dashPhone').value = user.phone || '';
+            document.getElementById('dashAddress').value = user.address || '';
+            document.getElementById('dashCity').value = user.city || '';
+            document.getElementById('dashZip').value = user.zipCode || '';
+        }
+
+        function saveUserDetailsForm() {
+            setUserProfile({
+                name: document.getElementById('dashName').value.trim(),
+                phone: document.getElementById('dashPhone').value.trim(),
+                address: document.getElementById('dashAddress').value.trim(),
+                city: document.getElementById('dashCity').value.trim(),
+                zipCode: document.getElementById('dashZip').value.trim(),
+            });
+            const msg = document.getElementById('userSavedMsg');
+            msg.style.display = 'inline';
+            setTimeout(() => (msg.style.display = 'none'), 1500);
+        }
+
+        function runSearch() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            renderRestaurantCards(document.getElementById('restaurantGrid'), query);
+
+            const foods = searchFoods(query);
+            const section = document.getElementById('foodResultsSection');
+            const grid = document.getElementById('foodResultsGrid');
+            if (query && foods.length) {
+                section.style.display = 'block';
+                renderFoodCards(grid, foods);
+            } else {
+                section.style.display = 'none';
+                grid.innerHTML = '';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserDetailsForm();
+            document.getElementById('saveUserBtn').addEventListener('click', saveUserDetailsForm);
+
+            renderRestaurantCards(document.getElementById('restaurantGrid'), '');
+            document.getElementById('searchBtn').addEventListener('click', runSearch);
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') runSearch();
+            });
+        });
+    </script>
+</body>
+</html>

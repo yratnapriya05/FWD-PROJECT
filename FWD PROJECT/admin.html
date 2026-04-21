@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Smart Online Food Ordering System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <a href="dashboard.html" class="logo">🍔 Smart Food</a>
+            <div class="nav-links">
+                <a href="dashboard.html">Home</a>
+                <a href="menu.html">Menu</a>
+                <a href="admin.html">Admin</a>
+                <a href="cart.html">
+                    <span class="cart-icon">🛒<span class="cart-badge">0</span></span>
+                </a>
+                <a href="#" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="adminRoot"></div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function logout() {
+            sessionStorage.removeItem('isLoggedIn');
+            sessionStorage.removeItem('userEmail');
+            window.location.href = 'index.html';
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartBadge();
+            renderAdminPage();
+        });
+    </script>
+</body>
+</html>
+

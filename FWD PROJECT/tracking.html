@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Tracking - Smart Online Food Ordering System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <a href="dashboard.html" class="logo">🍔 Smart Food</a>
+            <div class="nav-links">
+                <a href="dashboard.html">Home</a>
+                <a href="menu.html">Menu</a>
+                <a href="admin.html">Admin</a>
+                <a href="cart.html">
+                    <span class="cart-icon">🛒<span class="cart-badge">0</span></span>
+                </a>
+                <a href="#" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="tracking-container">
+        <h1 style="margin-bottom: 30px; color: var(--dark-color);">Order Tracking</h1>
+        
+        <div class="tracking-card">
+            <div class="tracking-status">
+                <div class="status-icon">📦</div>
+                <div class="status-text" id="statusText">Order Confirmed</div>
+                <p style="color: #7f8c8d; margin-top: 10px;">Order ID: <span id="orderId"></span></p>
+            </div>
+
+            <div class="tracking-steps">
+                <div class="tracking-step">
+                    <div class="step-circle completed">✓</div>
+                    <div>Order Placed</div>
+                </div>
+                <div class="tracking-step">
+                    <div class="step-circle active" id="step2">2</div>
+                    <div>Preparing</div>
+                </div>
+                <div class="tracking-step">
+                    <div class="step-circle" id="step3">3</div>
+                    <div>On the Way</div>
+                </div>
+                <div class="tracking-step">
+                    <div class="step-circle" id="step4">4</div>
+                    <div>Delivered</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <h3 style="margin-bottom: 15px; color: var(--dark-color);">Order Details</h3>
+                <div id="orderDetails">
+                    <!-- Order details will be loaded here -->
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; text-align: center;">
+                <button class="btn-primary" onclick="window.location.href='dashboard.html'" style="max-width: 300px;">Order More Food</button>
+            </div>
+        </div>
+
+        <!-- Admin controls on last page -->
+        <div class="admin-last-page">
+            <h2 style="margin: 10px 0 15px; color: var(--dark-color);">Admin: Add / Remove Foods</h2>
+            <div id="adminRoot"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let currentStep = 1;
+        const steps = ['Order Placed', 'Preparing', 'On the Way', 'Delivered'];
+        
+        function loadOrderTracking() {
+            const orderData = JSON.parse(sessionStorage.getItem('currentOrder'));
+            
+            if (!orderData) {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+            
+            document.getElementById('orderId').textContent = orderData.orderId;
+            
+            const d = orderData.deliveryInfo;
+            const totalAmount = orderData.totalAmount || (() => {
+                const sub = orderData.items.reduce((s, i) => s + (i.price * i.quantity), 0);
+                return (sub + sub * 0.08 + 2.99).toFixed(2);
+            })();
+            
+            const orderDetailsDiv = document.getElementById('orderDetails');
+            orderDetailsDiv.innerHTML = `
+                <div class="delivery-details-box">
+                    <h4 style="margin-bottom: 12px; color: var(--dark-color);">📋 Delivery Details</h4>
+                    <div class="detail-row"><strong>Name:</strong> ${d.fullName}</div>
+                    <div class="detail-row"><strong>Phone:</strong> ${d.phone}</div>
+                    <div class="detail-row"><strong>Address:</strong> ${d.address}, ${d.city} ${d.zipCode}</div>
+                    ${d.instructions ? `<div class="detail-row"><strong>Instructions:</strong> ${d.instructions}</div>` : ''}
+                </div>
+                <div style="margin-top: 20px;">
+                    <strong>Items:</strong>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        ${orderData.items.map(item => `<li>${item.name} × ${item.quantity} - $${(item.price * item.quantity).toFixed(2)}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="summary-row summary-total" style="margin-top: 20px; font-size: 1.3rem;">
+                    <span>Total Amount</span>
+                    <span>$${totalAmount}</span>
+                </div>
+            `;
+            
+            // Simulate order progress
+            updateOrderStatus();
+        }
+        
+        function updateOrderStatus() {
+            const statusText = document.getElementById('statusText');
+            const stepElements = {
+                2: document.getElementById('step2'),
+                3: document.getElementById('step3'),
+                4: document.getElementById('step4')
+            };
+            
+            // Update status every 5 seconds
+            const interval = setInterval(() => {
+                currentStep++;
+                
+                if (currentStep <= 4) {
+                    statusText.textContent = steps[currentStep - 1];
+                    
+                    // Update previous step to completed
+                    if (currentStep > 1) {
+                        const prevStep = stepElements[currentStep - 1];
+                        if (prevStep) {
+                            prevStep.classList.remove('active');
+                            prevStep.classList.add('completed');
+                            prevStep.textContent = '✓';
+                        }
+                    }
+                    
+                    // Update current step to active
+                    if (currentStep < 4) {
+                        const currentStepEl = stepElements[currentStep + 1];
+                        if (currentStepEl) {
+                            currentStepEl.classList.add('active');
+                        }
+                    } else {
+                        // Order delivered
+                        clearInterval(interval);
+                        statusText.textContent = 'Order Delivered!';
+                        statusText.style.color = 'var(--success-color)';
+                    }
+                } else {
+                    clearInterval(interval);
+                }
+            }, 5000);
+        }
+        
+        function logout() {
+            sessionStorage.removeItem('isLoggedIn');
+            sessionStorage.removeItem('userEmail');
+            sessionStorage.removeItem('currentOrder');
+            window.location.href = 'index.html';
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadOrderTracking();
+            updateCartBadge();
+            renderAdminPage();
+        });
+    </script>
+</body>
+</html>

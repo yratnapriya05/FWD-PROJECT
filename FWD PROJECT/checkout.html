@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Smart Online Food Ordering System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-content">
+            <a href="dashboard.html" class="logo">🍔 Smart Food</a>
+            <div class="nav-links">
+                <a href="dashboard.html">Home</a>
+                <a href="menu.html">Menu</a>
+                <a href="admin.html">Admin</a>
+                <a href="cart.html">
+                    <span class="cart-icon">🛒<span class="cart-badge">0</span></span>
+                </a>
+                <a href="#" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1 style="margin-bottom: 30px; color: var(--dark-color);">Checkout</h1>
+        
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+            <div>
+                <form class="checkout-form" id="checkoutForm">
+                    <div class="form-section">
+                        <h3>Delivery Information</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fullName">Full Name</label>
+                                <input type="text" id="fullName" name="fullName" placeholder="John Doe" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="phone">Phone Number</label>
+                                <input type="tel" id="phone" name="phone" placeholder="+1 234 567 8900" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="address">Delivery Address</label>
+                            <input type="text" id="address" name="address" placeholder="123 Main Street" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="city">City</label>
+                                <input type="text" id="city" name="city" placeholder="New York" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="zipCode">Zip Code</label>
+                                <input type="text" id="zipCode" name="zipCode" placeholder="10001" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Payment Information</h3>
+                        <div class="form-group">
+                            <label for="cardNumber">Card Number</label>
+                            <input type="text" id="cardNumber" name="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="expiryDate">Expiry Date</label>
+                                <input type="text" id="expiryDate" name="expiryDate" placeholder="MM/YY" maxlength="5" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="cvv">CVV</label>
+                                <input type="text" id="cvv" name="cvv" placeholder="123" maxlength="3" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="cardName">Name on Card</label>
+                            <input type="text" id="cardName" name="cardName" placeholder="John Doe" required>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Delivery Instructions</h3>
+                        <div class="form-group">
+                            <textarea id="instructions" name="instructions" rows="4" placeholder="Any special delivery instructions (optional)"></textarea>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-checkout">Place Order</button>
+                </form>
+            </div>
+
+            <div>
+                <div class="cart-summary">
+                    <h3 style="margin-bottom: 20px; color: var(--dark-color);">Order Summary</h3>
+                    <div id="orderItems">
+                        <!-- Order items will be loaded here -->
+                    </div>
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span id="subtotal">$0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Delivery Fee</span>
+                        <span>$2.99</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tax</span>
+                        <span id="tax">$0.00</span>
+                    </div>
+                    <div class="summary-row summary-total">
+                        <span>Total Amount</span>
+                        <span id="total">$0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function loadOrderSummary() {
+            const cart = JSON.parse(localStorage.getItem('cart')) || [];
+            const orderItemsDiv = document.getElementById('orderItems');
+            
+            if (cart.length === 0) {
+                window.location.href = 'cart.html';
+                return;
+            }
+            
+            orderItemsDiv.innerHTML = '';
+            
+            cart.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.style.cssText = 'display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #e0e0e0;';
+                itemDiv.innerHTML = `
+                    <div>
+                        <div style="font-weight: 600;">${item.name} × ${item.quantity}</div>
+                    </div>
+                    <div style="color: var(--primary-color); font-weight: 600;">$${(item.price * item.quantity).toFixed(2)}</div>
+                `;
+                orderItemsDiv.appendChild(itemDiv);
+            });
+            
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * 0.08;
+            const deliveryFee = 2.99;
+            const total = subtotal + tax + deliveryFee;
+            
+            document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+        }
+        
+        function logout() {
+            sessionStorage.removeItem('isLoggedIn');
+            sessionStorage.removeItem('userEmail');
+            window.location.href = 'index.html';
+        }
+        
+        // Format card number input
+        document.getElementById('cardNumber')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            e.target.value = formattedValue;
+        });
+        
+        // Format expiry date input
+        document.getElementById('expiryDate')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            e.target.value = value;
+        });
+        
+        // Checkout form submission
+        function prefillUserDetails() {
+            const user = getUserProfile();
+            if (user.name) document.getElementById('fullName').value = user.name;
+            if (user.phone) document.getElementById('phone').value = user.phone;
+            if (user.address) document.getElementById('address').value = user.address;
+            if (user.city) document.getElementById('city').value = user.city;
+            if (user.zipCode) document.getElementById('zipCode').value = user.zipCode;
+        }
+
+        document.getElementById('checkoutForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('fullName').value;
+            const phone = document.getElementById('phone').value;
+            const address = document.getElementById('address').value;
+            const city = document.getElementById('city').value;
+            const zipCode = document.getElementById('zipCode').value;
+            
+            setUserProfile({ name: fullName, phone: phone, address: address, city: city, zipCode: zipCode });
+            
+            const orderData = {
+                deliveryInfo: {
+                    fullName: fullName,
+                    phone: phone,
+                    address: address,
+                    city: city,
+                    zipCode: zipCode,
+                    instructions: document.getElementById('instructions').value
+                },
+                paymentInfo: {
+                    cardNumber: document.getElementById('cardNumber').value,
+                    expiryDate: document.getElementById('expiryDate').value,
+                    cvv: document.getElementById('cvv').value
+                },
+                items: JSON.parse(localStorage.getItem('cart')) || [],
+                orderDate: new Date().toISOString(),
+                orderId: 'ORD' + Date.now()
+            };
+            
+            const cart = orderData.items;
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            orderData.totalAmount = (subtotal + subtotal * 0.08 + 2.99).toFixed(2);
+            
+            // Store order
+            sessionStorage.setItem('currentOrder', JSON.stringify(orderData));
+            
+            // Clear cart
+            localStorage.setItem('cart', JSON.stringify([]));
+            
+            // Redirect to tracking page
+            window.location.href = 'tracking.html';
+        });
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadOrderSummary();
+            updateCartBadge();
+            prefillUserDetails();
+        });
+    </script>
+</body>
+</html>
